@@ -37,8 +37,8 @@ class _Style {
 }
 
 const Map<Look, _Style> _styles = {
-  Look.a: _Style(0xF0C6A8, 0x6A34A0, 0x3A1A62, 0x2A1A4A, 0x1A1020, 0x9A2E1E, 50, 54, 14, 13),
-  Look.b: _Style(0xE6B58E, 0xF08A3E, 0xC85E22, 0xC85E22, 0x5A4A5A, 0x5A3A22, 36, 40, 12.5, 12),
+  Look.a: _Style(Looks.aSkin, 0x6A34A0, 0x3A1A62, 0x2A1A4A, 0x1A1020, Looks.aHair, 50, 54, 14, 13),
+  Look.b: _Style(Looks.bSkin, 0xF08A3E, 0xC85E22, 0xC85E22, 0x5A4A5A, Looks.bHair, 36, 40, 12.5, 12),
   Look.juggler: _Style(0x8A5A3C, 0x2BB3A8, 0x1A7A74, 0xEDE6F2, 0x2A2030, 0x1A1218, 44, 46, 12.5, 11),
   Look.alien: _Style(0x7CD36B, 0xFFC94A, 0xD69A20, 0x3A2A5A, 0x2A2030, 0x4E9A44, 40, 46, 13, 12),
   Look.mime: _Style(0xF6F2F4, 0xF4F0F6, 0x22202A, 0x22202A, 0x101014, 0x22202A, 44, 46, 12.5, 11),
@@ -484,7 +484,7 @@ extension WorkshopRender on WorkshopGame {
               ..lineTo(hr - 4, hr + 16)
               ..quadraticBezierTo(hr + 2, hr + 12, hr, 0)
               ..close(),
-            fill(hex(0x7A2418)));
+            fill(hex(Looks.aHairShade)));
       }
     } else {
       if (d.look == Look.a) {
@@ -496,7 +496,7 @@ extension WorkshopRender on WorkshopGame {
               ..lineTo(hr + 1, hr + 16)
               ..quadraticBezierTo(hr + 6, hr + 8, hr + 1, -2)
               ..close(),
-            fill(hex(0x7A2418)));
+            fill(hex(Looks.aHairShade)));
       }
       c.drawCircle(ui.Offset.zero, hr, fill(skin));
       _face(c, d, hr);
@@ -543,10 +543,11 @@ extension WorkshopRender on WorkshopGame {
           if (eyeH > 1) c.drawCircle(ui.Offset(x + look, -2), 1.6, fill(ink));
         }
       }
-      final browCol = d.look == Look.mime ? ink : d.look == Look.a ? hex(0x5A1A12) : hex(0x4A3020);
+      final browCol = d.look == Look.mime ? ink : d.look == Look.a ? hex(Looks.aBrow) : d.look == Look.b ? hex(Looks.bBrow) : hex(0x4A3020);
       final up = d.wobble > 0 ? 2.5 : d.glance > 0 ? 1.5 : 0.0;
       line(c, -ex - 3, -7 - up, -ex + 2, -8 - up, stroke(browCol, 1.4, cap: StrokeCap.round));
       line(c, ex - 2, -8 - up, ex + 3, -7 - up, stroke(browCol, 1.4, cap: StrokeCap.round));
+      if (d.look == Look.b) drawFreckles(c, const ui.Offset(0, 2), hr / 12.5 * 1.1);
     }
     if (d.blush > 0) {
       for (final x in [-ex - 2, ex + 2]) {
@@ -574,7 +575,7 @@ extension WorkshopRender on WorkshopGame {
                 ..quadraticBezierTo(4, -8, 0, -6)
                 ..quadraticBezierTo(-4, -8, -hr, -1)
                 ..close(),
-              fill(hex(0x9A2E1E)));
+              fill(hex(Looks.aHair)));
         }
         final hat = ui.Path()
           ..moveTo(-19, -hr + 2)
@@ -587,7 +588,7 @@ extension WorkshopRender on WorkshopGame {
       case Look.b:
         if (!back) {
           for (var k = 0; k < 5; k++) {
-            c.drawCircle(ui.Offset(-8 + k * 4.0, -hr + 2 + (k.isEven ? 0 : -1)), 4, fill(hex(0x5A3A22)));
+            c.drawCircle(ui.Offset(-8 + k * 4.0, -hr + 2 + (k.isEven ? 0 : -1)), 4, fill(hex(Looks.bHair)));
           }
         }
         final hh = hr + 7;

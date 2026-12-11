@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../shared/stage_frame.dart';
 import 'party_game.dart';
 
-/// After the Show: the top-down crowd mini game.
+/// The Party: the top-down crowd mini game.
 class PartyScreen extends StatefulWidget {
   const PartyScreen({super.key, required this.onExit});
   final VoidCallback onExit;

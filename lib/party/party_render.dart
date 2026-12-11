@@ -289,7 +289,12 @@ extension PartyRender on PartyGame {
       line(c, -7, -27, -9, -17 + sw, arm);
       line(c, 7, -27, 9, -17 - sw, arm);
     }
-    // Head and hair.
+    // Head and hair. A wears hers long, down past the shoulders.
+    final isA = identical(p, a), isB = identical(p, b);
+    if (isA) {
+      final sway = moving ? math.sin(ph) * 1.2 : 0.0;
+      rr(c, -8.5 + (side ? -dir * 2 : 0) + sway, -40, 17, 17, 6, fill(p.hair));
+    }
     c.drawCircle(const Offset(0, -37), 7.5, fill(p.skin));
     if (back) {
       c.drawCircle(const Offset(0, -38), 7.8, fill(p.hair));
@@ -297,10 +302,12 @@ extension PartyRender on PartyGame {
       c.drawArc(Rect.fromCircle(center: const Offset(0, -38), radius: 7.8), dir > 0 ? math.pi * 0.6 : -math.pi * 0.6 - math.pi * 0.2,
           math.pi * 1.2, true, fill(p.hair));
       c.drawCircle(Offset(dir * 3.5, -37), 1.2, fill(hex(0x1A1228)));
+      if (isB) drawFreckles(c, Offset(dir * 3.6, -34), 0.55, alpha: 0.9);
     } else {
       c.drawArc(Rect.fromCircle(center: const Offset(0, -38), radius: 7.8), math.pi, math.pi, true, fill(p.hair));
       c.drawCircle(const Offset(-2.6, -36), 1.2, fill(hex(0x1A1228)));
       c.drawCircle(const Offset(2.6, -36), 1.2, fill(hex(0x1A1228)));
+      if (isB) drawFreckles(c, const Offset(0, -33.6), 0.75, alpha: 0.9);
     }
     if (hero) {
       // A soft rim light so A and B stand out in the crowd.
@@ -437,11 +444,11 @@ extension PartyRender on PartyGame {
         shaderPaint(linear(Offset.zero, const Offset(0, stageH), [rgba(14, 10, 28, 0.35), rgba(14, 10, 28, 0.6), rgba(14, 10, 28, 0.88)], [0, 0.5, 1])));
     final wob = reduceMotion ? 0.0 : math.sin(real * 2) * 3;
     const mid = stageW / 2;
-    drawText(c, 'A  &  B  ·  THE NIGHT THEY MET', mid, 170, size: 13, color: hex(0xFF9AB0), weight: FontWeight.w600, align: TextAlign.center);
-    drawText(c, 'AFTER', mid + 4, 254 + wob, size: 76, family: fontDisplay, color: hex(0xE0456A), align: TextAlign.center);
-    drawText(c, 'AFTER', mid, 250 + wob, size: 76, family: fontDisplay, color: hex(0xF4EFFC), align: TextAlign.center);
-    drawText(c, 'THE SHOW', mid + 4, 330 + wob, size: 76, family: fontDisplay, color: hex(0xE0456A), align: TextAlign.center);
-    drawText(c, 'THE SHOW', mid, 326 + wob, size: 76, family: fontDisplay, color: hex(0xFFB3C6), align: TextAlign.center);
+    drawText(c, 'A  &  B  ·  CHAPTER 2', mid, 170, size: 13, color: hex(0xFF9AB0), weight: FontWeight.w600, align: TextAlign.center);
+    drawText(c, 'THE', mid + 4, 254 + wob, size: 76, family: fontDisplay, color: hex(0xE0456A), align: TextAlign.center);
+    drawText(c, 'THE', mid, 250 + wob, size: 76, family: fontDisplay, color: hex(0xF4EFFC), align: TextAlign.center);
+    drawText(c, 'PARTY', mid + 4, 330 + wob, size: 76, family: fontDisplay, color: hex(0xE0456A), align: TextAlign.center);
+    drawText(c, 'PARTY', mid, 326 + wob, size: 76, family: fontDisplay, color: hex(0xFFB3C6), align: TextAlign.center);
     drawText(c, 'You are A. B is somewhere in the crowd, and has not noticed you yet.', mid, 372, size: 17, align: TextAlign.center);
     if (math.sin(real * 4) > -0.3) {
       drawText(c, 'PRESS AN ARROW KEY OR TAP TO START', mid, 430, size: 16, color: hex(0x9FE3FF), weight: FontWeight.w600, align: TextAlign.center);

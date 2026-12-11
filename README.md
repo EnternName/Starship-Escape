@@ -1,18 +1,31 @@
 # Starship Escape
 
-Earth is collapsing. Rockets are leaving one by one, and you have to catch one before the last rocket leaves.
+A story in mini games about A and B, two fictional characters who are performers on stage. They meet when neither of them expects it, and it ends with the two of them running for the last rockets off a collapsing planet.
 
-A story in mini games about how A and B met, built with Flutter and the [Flame](https://flame-engine.org) engine. It runs in the browser as a Flutter web build.
+Built with Flutter and the [Flame](https://flame-engine.org) engine. It runs in the browser as a Flutter web build.
 
-## Mini games
+## Story
 
-- **After the Show** (top down): the venue is packed after the show. You are A. B is somewhere in the crowd, chatting and oblivious. Push through the people, get in front of B and stay there until B notices you. Nothing ends the round.
-- **Stage Fright** (timing): show night. B performs, then A, and later they share the stage in a duet. Press as the square crosses the line, or someone goes off script.
-- **Workshop** (rhythm): movement class with the other performers. Arrows glide along a light ribbon; press the matching direction as each reaches the ring. Session I comes before the Halloween party: you are A and B, in the same class, has not noticed you. Session II comes before the duet: A and B are partners, with moves for A, B or both.
-- **Keep Warm** (tap): A and B wait on a frozen launch pad. Hug and kiss to stay cozy, then board on time.
-- **Rooftop Run** (side view): the original platformer, described below.
+Two people who did not expect to meet each other. It is sudden, fast and a little explosive, and it feels right.
 
-The menu lists them in story order.
+- **A** (Alessandra) is Italian: very light brown skin, dark hair, Italian turns of phrase.
+- **B** (Bogdan) is Slavic: fair skin, reddish blond hair, freckles, Slavic turns of phrase.
+
+Their looks live in `lib/shared/characters.dart`, shared by every game.
+
+## In story order
+
+1. **The Bar** (scene): they meet. A spots B across the bar and tries to catch his eye. Space or tap for the next line.
+2. **The Party** (top down): the venue is packed and B is oblivious. As A, push through the crowd, get in front of B and stay there until B notices you.
+3. **Keep Warm** (tap): A and B wait on a frozen launch pad. Hug and kiss to stay cozy, then board on time.
+4. **Rooftop Run** (side view): A and B run across the collapsing city together. You steer A; B follows a moment behind. At the rocket they embrace, then board.
+
+## Encores (Easter eggs)
+
+Parked outside the story for now. Type `encore` on the menu, or tap the title five times, to show them.
+
+- **Stage Fright** (timing): show night. B performs, then A, and later they share the stage in a duet.
+- **Workshop** (rhythm): movement class with the other performers.
 
 A new game is one entry in `lib/minigames.dart`: a screen widget that takes `onExit`, usually wrapped in `StageFrame` from `lib/shared/stage_frame.dart`.
 

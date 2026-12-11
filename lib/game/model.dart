@@ -130,6 +130,16 @@ class Player extends Box {
   late List<Pt> scarf;
 }
 
+/// A snapshot of how a runner looks on one step. B replays A's recent
+/// snapshots a moment later, so the two run the same route side by side.
+class RunnerPose {
+  RunnerPose(this.x, this.y, this.face, this.run, this.sq, this.onGround, this.vx, this.climbing, this.stagger, this.stun);
+  RunnerPose.of(Player p) : this(p.x, p.y, p.face, p.run, p.sq, p.onGround, p.vx, p.climb != null, p.stagger, p.stun);
+  final double x, y, run, sq, vx, stagger, stun;
+  final int face;
+  final bool onGround, climbing;
+}
+
 class WaterTower {
   WaterTower(this.px, this.py, this.bridge);
   final double px, py;
