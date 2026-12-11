@@ -1,8 +1,8 @@
 # Starship Escape
 
-Earth is collapsing. Rockets are leaving one by one, and you have to catch one before the last rocket leaves.
+A story in mini games about A and B, two fictional characters who are performers on stage. They meet when neither of them expects it, and it ends with the two of them running for the last rockets off a collapsing planet.
 
-A story in mini games about how A and B met, built with Flutter and the [Flame](https://flame-engine.org) engine. It runs in the browser as a Flutter web build.
+Built with Flutter and the [Flame](https://flame-engine.org) engine. It runs in the browser as a Flutter web build.
 
 ## Story
 
