@@ -31,9 +31,40 @@
 
   <title>Starship Escape</title>
   <link rel="manifest" href="manifest.json">
-  <style>html, body { background: #0E0A1C; }</style>
+  <!-- Start the big downloads while the page parses. -->
+  <link rel="preload" href="assets/assets/fonts/Bungee-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    @font-face { font-family: "Bungee"; src: url("assets/assets/fonts/Bungee-Regular.ttf") format("truetype"); font-display: swap; }
+    html, body { margin: 0; height: 100%; background: #0E0A1C; }
+    /* Shown while the game downloads; removed on Flutter's first frame. */
+    #loader {
+      position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      background: linear-gradient(#0D0A24, #2B1446 60%, #8A3446); color: #F4EFFC; font-family: "Bungee", system-ui, sans-serif;
+      transition: opacity .4s ease;
+    }
+    #loader.done { opacity: 0; pointer-events: none; }
+    #loader h1 { margin: 0; font-size: clamp(32px, 9vw, 64px); line-height: 1; text-align: center; font-weight: 400; text-shadow: 4px 4px 0 #FF5A5F; }
+    #loader h1 span { display: block; color: #FFD45A; }
+    #loader .bar { width: min(240px, 60vw); height: 4px; border-radius: 2px; background: rgba(255,255,255,.15); overflow: hidden; }
+    #loader .bar i { display: block; width: 35%; height: 100%; border-radius: 2px; background: #FF9A6A; animation: slide 1.2s ease-in-out infinite; }
+    #loader p { margin: 0; font: 600 13px system-ui, sans-serif; letter-spacing: 1.5px; color: #FF9A6A; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+    @media (prefers-reduced-motion: reduce) { #loader .bar i { animation: none; width: 100%; opacity: .5; } }
+  </style>
 </head>
 <body>
+  <div id="loader" aria-live="polite">
+    <h1>Starship<span>Escape</span></h1>
+    <div class="bar"><i></i></div>
+    <p>PREPARING LAUNCH</p>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var l = document.getElementById('loader');
+      l.classList.add('done');
+      setTimeout(function () { l.remove(); }, 450);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
