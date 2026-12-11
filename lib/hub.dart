@@ -210,6 +210,58 @@ class _Title extends StatelessWidget {
   }
 }
 
+/// Passes [time] through only while this widget is on screen, so previews
+/// scrolled out of view (common on phones, where cards stack) stop repainting.
+class _OnScreenTime extends StatefulWidget {
+  const _OnScreenTime({required this.time, required this.builder});
+  final ValueNotifier<double> time;
+  final Widget Function(ValueNotifier<double> time) builder;
+
+  @override
+  State<_OnScreenTime> createState() => _OnScreenTimeState();
+}
+
+class _OnScreenTimeState extends State<_OnScreenTime> {
+  late final ValueNotifier<double> _local = ValueNotifier(widget.time.value);
+  Size _screen = Size.infinite;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.time.addListener(_tick);
+  }
+
+  @override
+  void didUpdateWidget(_OnScreenTime old) {
+    super.didUpdateWidget(old);
+    if (old.time != widget.time) {
+      old.time.removeListener(_tick);
+      widget.time.addListener(_tick);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.time.removeListener(_tick);
+    _local.dispose();
+    super.dispose();
+  }
+
+  void _tick() {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return;
+    final screen = Offset.zero & _screen;
+    final r = box.localToGlobal(Offset.zero) & box.size;
+    if (r.overlaps(screen)) _local.value = widget.time.value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _screen = MediaQuery.sizeOf(context);
+    return widget.builder(_local);
+  }
+}
+
 class _GameCard extends StatelessWidget {
   const _GameCard({required this.game, required this.index, required this.time, required this.active, required this.onHover, required this.onTap});
   final MiniGame game;
@@ -245,7 +297,7 @@ class _GameCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: RepaintBoundary(child: CustomPaint(painter: _PreviewPainter(game.title, time, game.accent))),
+                  child: _OnScreenTime(time: time, builder: (t) => RepaintBoundary(child: CustomPaint(painter: _PreviewPainter(game.title, t, game.accent)))),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
