@@ -68,8 +68,10 @@ extension Render on StarshipGame {
     for (final d in debris) {
       drawDebris(c, d);
     }
-    if (state != GameState.title) drawPlayer(c);
+    if (state != GameState.title && p.boarded == null) drawPlayer(c);
     drawParticles(c);
+    // The embrace at the rocket sits in front of the launch smoke.
+    if (p.boarded != null) drawPlayer(c);
     for (final tx in texts) {
       final a = (tx.life / tx.max * 2).clamp(0.0, 1.0);
       drawText(c, tx.text, tx.x + 2, tx.y + 2, size: 16, family: fontDisplay, color: hex(0x1A0F22, a), align: TextAlign.center);
@@ -561,27 +563,50 @@ extension Render on StarshipGame {
     c.restore();
   }
 
+  /// A runs where you steer; B follows a moment behind on the same route.
+  /// At the rocket they stop and hold each other, then board together.
   void drawPlayer(Canvas c) {
-    if (p.boarded != null) return;
-    final cx = p.x + p.w / 2, fy = p.y + p.h;
-    // Scarf.
-    final scarf = Path()..moveTo(p.scarf[0].x, p.scarf[0].y);
-    for (final s in p.scarf) {
-      scarf.lineTo(s.x, s.y);
+    final at = boardedAt;
+    final r = p.boarded;
+    if (r != null) {
+      if (at == null || r.phase != RocketPhase.wait) return;
+      // Beside the rocket's ladder, a little larger so the moment reads.
+      c.save();
+      c.translate(r.x - 56, r.padY);
+      c.scale(1.35);
+      drawEmbrace(c, 0, 0, t - at);
+      c.restore();
+      return;
     }
-    c.drawPath(scarf, stroke(hex(0xFF5B3A), 4, cap: StrokeCap.round));
+    if (trail.isNotEmpty) drawRunner(c, trail.first, false);
+    drawRunner(c, RunnerPose.of(p), true, scarf: p.scarf);
+    if (p.stun > 0 && math.sin(real * 40) > 0) rect(c, p.x - 4, p.y - 10, p.w + 8, p.h + 10, glow(rgba(255, 150, 100, 0.35)));
+  }
+
+  void drawRunner(Canvas c, RunnerPose q, bool isA, {List<Pt>? scarf}) {
+    const w = 22.0, h = 40.0;
+    final cx = q.x + w / 2, fy = q.y + h;
+    if (scarf != null) {
+      final path = Path()..moveTo(scarf[0].x, scarf[0].y);
+      for (final s in scarf) {
+        path.lineTo(s.x, s.y);
+      }
+      c.drawPath(path, stroke(hex(0xFF5B3A), 4, cap: StrokeCap.round));
+    }
     c.save();
     c.translate(cx, fy);
     var rot = 0.0;
-    if (p.stagger > 0) rot = math.sin(real * 14) * 0.18;
-    if (p.stun > 0) rot = -p.face * 0.3;
+    if (q.stagger > 0) rot = math.sin(real * 14) * 0.18;
+    if (q.stun > 0) rot = -q.face * 0.3;
     c.rotate(rot);
-    c.scale(p.face * (2 - p.sq), p.sq);
-    final running = p.onGround && p.vx.abs() > 20;
-    final ph = p.run;
-    final air = !p.onGround && p.climb == null;
+    c.scale(q.face * (2 - q.sq), q.sq);
+    final running = q.onGround && q.vx.abs() > 20;
+    final ph = q.run;
+    final air = !q.onGround && !q.climbing;
+    final suit = isA ? hex(0xEFE9FA) : hex(0xDDF3F0);
+    final band = isA ? hex(0xFF7A3D) : hex(0x3FB8AC);
     // Legs.
-    final legPaint = stroke(hex(0xD9D1EA), 5);
+    final legPaint = stroke(isA ? hex(0xD9D1EA) : hex(0xC4E2DE), 5);
     final legA = running ? math.sin(ph) * 0.7 : air ? 0.5 : 0.0;
     final legB = running ? math.sin(ph + math.pi) * 0.7 : air ? -0.3 : 0.0;
     for (final (a, dx) in [(legA, -3.0), (legB, 3.0)]) {
@@ -591,37 +616,109 @@ extension Render on StarshipGame {
     }
     final bob = running ? math.sin(ph).abs() * -2 : 0.0;
     c.translate(0, bob);
+    // A's long dark hair streams behind her; it sits behind the body.
+    if (isA) {
+      final flow = running ? math.sin(ph * 2) * 2 : air ? -4.0 : 0.0;
+      final hair = Path()
+        ..moveTo(-5, -46)
+        ..quadraticBezierTo(-16, -40 + flow, -15, -26 + flow)
+        ..quadraticBezierTo(-9, -30, -2, -36)
+        ..close();
+      c.drawPath(hair, fill(hex(Looks.aHair)));
+    }
     // Backpack.
     rr(c, -14, -32, 8, 16, 2, fill(hex(0x6D6288)));
     rect(c, -13, -22, 2, 4, fill(hex(0xFFB36B)));
     // Body.
-    rr(c, -8, -33, 16, 21, 5, fill(hex(0xEFE9FA)));
-    rect(c, -8, -24, 16, 3, fill(hex(0xFF7A3D)));
+    rr(c, -8, -33, 16, 21, 5, fill(suit));
+    rect(c, -8, -24, 16, 3, fill(band));
     // Arms.
-    final armPaint = stroke(hex(0xEFE9FA), 4, cap: StrokeCap.round);
-    if (p.climb != null) {
+    final armPaint = stroke(suit, 4, cap: StrokeCap.round);
+    if (q.climbing) {
       line(c, -3, -28, 4, -46, armPaint);
       line(c, 3, -28, 10, -44, armPaint);
     } else {
       final arm = running ? math.sin(ph + math.pi) * 0.9 : air ? -2.2 : 0.2;
       line(c, 0, -28, math.sin(arm) * 10, -28 + math.cos(arm) * 10, armPaint);
     }
-    // Helmet with a visor that reflects the burning sky.
-    c.drawCircle(const Offset(1, -40), 9, fill(hex(0xF7F3FF)));
-    rr(c, 1, -45, 9, 9, 3, shaderPaint(linear(const Offset(0, -46), const Offset(0, -34), [hex(0xFFB36B), hex(0x4A2A7A)])));
-    rect(c, 4, -43, 2, 3, fill(rgba(255, 255, 255, 0.8)));
+    drawRunnerHead(c, isA);
     c.restore();
-    if (p.stagger > 0) {
+    if (q.stagger > 0) {
       for (var i = 0; i < 3; i++) {
         final a = real * 6 + i * 2.1;
         c.save();
-        c.translate(cx + math.cos(a) * 12, p.y - 6 + math.sin(a) * 4);
+        c.translate(cx + math.cos(a) * 12, q.y - 6 + math.sin(a) * 4);
         c.rotate(a);
         rect(c, -2, -2, 4, 4, fill(hex(0xFFD36B)));
         c.restore();
       }
     }
-    if (p.stun > 0 && math.sin(real * 40) > 0) rect(c, p.x - 4, p.y - 10, p.w + 8, p.h + 10, glow(rgba(255, 150, 100, 0.35)));
+  }
+
+  /// Head facing right at (1, -40): A with dark hair, B with reddish blond
+  /// hair and freckles.
+  void drawRunnerHead(Canvas c, bool isA) {
+    final skin = hex(isA ? Looks.aSkin : Looks.bSkin);
+    final hair = hex(isA ? Looks.aHair : Looks.bHair);
+    c.drawCircle(const Offset(1, -40), 8.5, fill(skin));
+    // Hair over the crown and the back of the head.
+    c.drawArc(Rect.fromCircle(center: const Offset(1, -40), radius: 9), math.pi * 0.55, math.pi * 1.35, true, fill(hair));
+    if (isA) {
+      c.drawCircle(const Offset(-5, -38), 5, fill(hair));
+    } else {
+      for (var k = 0; k < 3; k++) {
+        c.drawCircle(Offset(-3 + k * 3.5, -48 + (k.isOdd ? -1 : 0)), 3, fill(hair));
+      }
+    }
+    c.drawCircle(const Offset(5, -41), 1.3, fill(hex(0x1A1228)));
+    line(c, 3.5, -44, 7, -44.5, stroke(hex(isA ? Looks.aBrow : Looks.bBrow), 1.2, cap: StrokeCap.round));
+    if (!isA) drawFreckles(c, const Offset(5.5, -38.5), 0.5, alpha: 0.9);
+  }
+
+  /// A and B at the rocket's door, holding each other for a moment.
+  void drawEmbrace(Canvas c, double x, double padY, double k) {
+    final close = ease((k / 0.35).clamp(0.0, 1.0));
+    final gap = lerpD(16, 7, close);
+    final sway = reduceMotion ? 0.0 : math.sin(real * 3) * 1.2;
+    for (final isA in const [false, true]) {
+      final face = isA ? 1.0 : -1.0;
+      c.save();
+      c.translate(x - face * gap + sway, padY);
+      c.scale(face, 1);
+      final suit = isA ? hex(0xEFE9FA) : hex(0xDDF3F0);
+      final legPaint = stroke(isA ? hex(0xD9D1EA) : hex(0xC4E2DE), 5);
+      line(c, -3, -14, -3, -2, legPaint);
+      line(c, 3, -14, 3, -2, legPaint);
+      if (isA) {
+        c.drawPath(
+            Path()
+              ..moveTo(-5, -46)
+              ..quadraticBezierTo(-14, -38, -12, -24)
+              ..quadraticBezierTo(-8, -30, -2, -36)
+              ..close(),
+            fill(hex(Looks.aHair)));
+      }
+      rr(c, -8, -33, 16, 21, 5, fill(suit));
+      rect(c, -8, -24, 16, 3, fill(isA ? hex(0xFF7A3D) : hex(0x3FB8AC)));
+      c.save();
+      c.rotate(0.08 * close);
+      drawRunnerHead(c, isA);
+      c.restore();
+      // Arms around each other.
+      line(c, 2, -29, lerpD(10, 18, close), lerpD(-22, -30, close), stroke(suit, 4, cap: StrokeCap.round));
+      c.restore();
+    }
+    if (close > 0.6) {
+      final hk = (close - 0.6) / 0.4;
+      final y = padY - 62 - k * 18;
+      final s = 6 + hk * 3;
+      final heart = Path()
+        ..moveTo(x + sway, y + s * 0.9)
+        ..cubicTo(x + sway - s * 1.6, y - s * 0.2, x + sway - s * 0.6, y - s * 1.3, x + sway, y - s * 0.4)
+        ..cubicTo(x + sway + s * 0.6, y - s * 1.3, x + sway + s * 1.6, y - s * 0.2, x + sway, y + s * 0.9)
+        ..close();
+      c.drawPath(heart, fill(hex(0xFF6B8F, hk)));
+    }
   }
 
   void drawParticles(Canvas c) {
@@ -711,7 +808,7 @@ extension Render on StarshipGame {
     drawText(c, 'STARSHIP', mid, 250 + wob, size: 76, family: fontDisplay, color: hex(0xF4EFFC), align: TextAlign.center);
     drawText(c, 'ESCAPE', mid + 4, 330 + wob, size: 76, family: fontDisplay, color: hex(0xFF5B3A), align: TextAlign.center);
     drawText(c, 'ESCAPE', mid, 326 + wob, size: 76, family: fontDisplay, color: hex(0xFFD36B), align: TextAlign.center);
-    drawText(c, 'The rockets are leaving one by one. Nobody knows how many are left.', mid, 372, size: 17, align: TextAlign.center);
+    drawText(c, 'A and B run for the rockets. Nobody knows how many are left.', mid, 372, size: 17, align: TextAlign.center);
     if (math.sin(real * 4) > -0.3) {
       drawText(c, 'PRESS SPACE OR TAP TO RUN', mid, 430, size: 16, color: hex(0x9FE3FF), weight: FontWeight.w600, align: TextAlign.center);
     }
@@ -724,11 +821,11 @@ extension Render on StarshipGame {
     const mid = stageW / 2;
     drawText(c, won ? 'LIFTOFF CONFIRMED' : 'EVACUATION OVER', mid, 180,
         size: 13, color: (won ? hex(0x9FE3FF) : hex(0xFF9A6A)).withValues(alpha: a), weight: FontWeight.w600, align: TextAlign.center);
-    drawText(c, won ? 'YOU MADE IT' : 'LEFT BEHIND', mid, 250,
+    drawText(c, won ? 'THEY MADE IT' : 'LEFT BEHIND', mid, 250,
         size: 56, family: fontDisplay, color: (won ? hex(0xFFD36B) : hex(0xFF5B3A)).withValues(alpha: a), align: TextAlign.center);
     final total = rockets.length;
     final line1 = won
-        ? 'You escaped on rocket $wonRocket of $total, ${fmtTime(endTime)} after the ground started to go.'
+        ? 'A and B escaped together on rocket $wonRocket of $total, ${fmtTime(endTime)} after the ground started to go.'
         : 'The last rocket is gone. There were $total rockets.';
     drawText(c, line1, mid, 300, size: 18, color: hex(0xF4EFFC, a), align: TextAlign.center);
     drawText(c, 'Hidden shortcuts found: $shortcuts of ${triggers.length}', mid, 330, size: 18, color: hex(0xB3A9C9, a), align: TextAlign.center);

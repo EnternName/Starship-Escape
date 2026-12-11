@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart' show KeyEventResult, VoidCallback;
 
 import '../game/audio.dart';
 import '../shared/draw.dart';
+import '../shared/characters.dart';
 import 'bench_sim.dart';
 
 export 'bench_sim.dart' show BenchEnd;
@@ -623,8 +624,8 @@ class BenchGame extends FlameGame with KeyboardEvents {
     final hotK = ((h - BenchSim.cozyHi) / (BenchSim.hotLine - BenchSim.cozyHi)).clamp(0.0, 1.0);
     final froze = sim.end == BenchEnd.froze;
     final shiver = (reduceMotion ? 0.0 : (coldK > 0.4 || (froze && state != BenchState.play) ? 1.6 : coldK * 1.2)) * math.sin(real * 55);
-    final left = _CrewLook(hex(0xFF7A3D), hex(0xC9532A), hex(0xF2C29B), hex(0x3A2418));
-    final right = _CrewLook(hex(0x4FD1C5), hex(0x2E8F88), hex(0xC98E66), hex(0x1B1B2E));
+    final left = _CrewLook(hex(0xFF7A3D), hex(0xC9532A), hex(Looks.aSkin), hex(0x3A2418), hex(Looks.aHair));
+    final right = _CrewLook(hex(0x4FD1C5), hex(0x2E8F88), hex(Looks.bSkin), hex(0x1B1B2E), hex(Looks.bHair));
     final lx = _crewX(-1), rx = _crewX(1);
     final fade = _crewAlpha;
     if (fade <= 0) return;
@@ -687,10 +688,19 @@ class BenchGame extends FlameGame with KeyboardEvents {
     final hx = x + face * (2 + lean * 3 + kissLean * 7), hy = torsoTop - 22 + kissLean * 2;
     c.drawCircle(Offset(hx, hy), 24, fill(look.dark));
     c.drawCircle(Offset(hx, hy), 21, fill(look.suit));
+    if (tag == 'A') {
+      // A's long dark hair spills out of the hood onto her shoulders.
+      for (final s in const [-1.0, 1.0]) {
+        c.drawOval(Rect.fromCenter(center: Offset(hx + s * 15, hy + 18), width: 10, height: 22), fill(look.hair));
+      }
+    }
     // Fur rim.
     c.drawCircle(Offset(hx, hy + 1), 17, stroke(hex(0xF0E6D8), 5));
     final skin = _lerpC(_lerpC(look.skin, hex(0xC8DDF5), coldK * 0.6), hex(0xFF8A8A), hotK * 0.35);
     c.drawCircle(Offset(hx, hy + 1), 15, fill(skin));
+    // Hair peeking out under the hood.
+    c.drawArc(Rect.fromCircle(center: Offset(hx, hy + 1), radius: 15), math.pi + 0.35, math.pi - 0.7, false, fill(look.hair));
+    if (tag == 'B') drawFreckles(c, Offset(hx + face * 3, hy + 4), 1.5, alpha: 0.7 * (1 - coldK * 0.5));
     // Cheeks.
     final blush = (0.25 + hotK * 0.6 + kissLean * 0.4) * (1 - coldK);
     c.drawCircle(Offset(hx - 8 + face * 2, hy + 6), 4, fill(rgba(255, 90, 110, blush)));
@@ -933,7 +943,7 @@ class BenchGame extends FlameGame with KeyboardEvents {
 }
 
 class _CrewLook {
-  const _CrewLook(this.suit, this.dark, this.skin, this.pants);
-  final Color suit, dark, skin, pants;
+  const _CrewLook(this.suit, this.dark, this.skin, this.pants, this.hair);
+  final Color suit, dark, skin, pants, hair;
   Color get glove => dark;
 }

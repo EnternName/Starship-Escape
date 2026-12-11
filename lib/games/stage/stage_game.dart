@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart' show KeyEventResult;
 
 import '../../game/audio.dart';
 import '../../shared/draw.dart';
+import '../../shared/characters.dart';
 
 part 'stage_render.dart';
 part 'stage_script.dart';

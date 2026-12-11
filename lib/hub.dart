@@ -22,6 +22,19 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
   int _selected = 0;
   int? _hover;
 
+  /// The Easter eggs: typing "encore" or tapping the title five times shows
+  /// the parked games.
+  bool _unlocked = false;
+  String _typed = '';
+  int _titleTaps = 0;
+
+  List<MiniGame> get _games => [for (final g in miniGames) if (!g.secret || _unlocked) g];
+
+  void _unlock() {
+    if (_unlocked) return;
+    setState(() => _unlocked = true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +52,7 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
     final nav = Navigator.of(context);
     nav.push(PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 350),
-      pageBuilder: (context, a, b) => miniGames[i].build(() => nav.pop()),
+      pageBuilder: (context, a, b) => _games[i].build(() => nav.pop()),
       transitionsBuilder: (context, a, b, child) => FadeTransition(opacity: a, child: child),
     )).then((_) => _focus.requestFocus());
   }
@@ -47,7 +60,13 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
     if (e is! KeyDownEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
-    final n = miniGames.length;
+    final n = _games.length;
+    final ch = e.character;
+    if (ch != null && ch.length == 1) {
+      _typed = (_typed + ch.toLowerCase());
+      if (_typed.length > 6) _typed = _typed.substring(_typed.length - 6);
+      if (_typed == 'encore') _unlock();
+    }
     if (k == LogicalKeyboardKey.arrowRight || k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.keyD || k == LogicalKeyboardKey.keyS) {
       setState(() => _selected = (_selected + 1) % n);
     } else if (k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.keyA || k == LogicalKeyboardKey.keyW) {
@@ -75,10 +94,12 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
             SafeArea(
               child: LayoutBuilder(builder: (context, box) {
                 final narrow = box.maxWidth < 720;
+                final games = _games;
+                final story = miniGames.where((g) => !g.secret).length;
                 final cards = [
-                  for (var i = 0; i < miniGames.length; i++)
+                  for (var i = 0; i < games.length; i++)
                     _GameCard(
-                      game: miniGames[i],
+                      game: games[i],
                       index: i,
                       time: _time,
                       active: i == (_hover ?? _selected),
@@ -96,23 +117,31 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
                         const Text('A  &  B  ·  A STORY IN MINI GAMES',
                             style: TextStyle(color: Color(0xFFFF9A6A), fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.5)),
                         const SizedBox(height: 8),
-                        _Title(time: _time, still: still, size: narrow ? 40 : 64),
+                        GestureDetector(
+                          onTap: () {
+                            if (++_titleTaps >= 5) _unlock();
+                          },
+                          child: _Title(time: _time, still: still, size: narrow ? 40 : 64),
+                        ),
                         const SizedBox(height: 6),
                         const Text('How they met, one moment at a time.', style: TextStyle(color: ashColor, fontSize: 17)),
                         const SizedBox(height: 28),
                         ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: miniGames.length > 4 ? 1140 : 960),
+                          constraints: const BoxConstraints(maxWidth: 1140),
                           child: narrow
-                              ? Column(children: [for (final c in cards) Padding(padding: const EdgeInsets.only(bottom: 16), child: c)])
-                              : Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    for (var i = 0; i < cards.length; i++) ...[
-                                      if (i > 0) const SizedBox(width: 20),
-                                      Expanded(child: cards[i]),
-                                    ],
+                              ? Column(children: [
+                                  for (var i = 0; i < cards.length; i++) ...[
+                                    if (i == story) const _EncoreLabel(),
+                                    Padding(padding: const EdgeInsets.only(bottom: 16), child: cards[i]),
                                   ],
-                                ),
+                                ])
+                              : Column(children: [
+                                  _cardRow(cards.sublist(0, story), story),
+                                  if (cards.length > story) ...[
+                                    const _EncoreLabel(),
+                                    _cardRow(cards.sublist(story), story),
+                                  ],
+                                ]),
                         ),
                         const SizedBox(height: 22),
                         const Text('← → choose   ·   Enter or click to play   ·   Esc in a game returns here',
@@ -128,6 +157,28 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// A row of cards, padded to [slots] so every card keeps the same width.
+Widget _cardRow(List<Widget> cards, int slots) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < slots; i++) ...[
+          if (i > 0) const SizedBox(width: 20),
+          Expanded(child: i < cards.length ? cards[i] : const SizedBox()),
+        ],
+      ],
+    );
+
+class _EncoreLabel extends StatelessWidget {
+  const _EncoreLabel();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.only(top: 26, bottom: 14),
+        child: Text('ENCORES  ·  OFF THE STORY PATH',
+            style: TextStyle(color: Color(0xFFFFD166), fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 1.5)),
+      );
 }
 
 class _Title extends StatelessWidget {
@@ -314,7 +365,9 @@ class _PreviewPainter extends CustomPainter {
       c.drawCircle(Offset(px, py - 28), 7, Paint()..color = const Color(0xFFF7F3FF));
       c.drawLine(Offset(px - 4, py - 18), Offset(px - 18, py - 14 + math.sin(t * 9) * 3),
           Paint()..color = const Color(0xFFFF5B3A)..strokeWidth = 3..strokeCap = StrokeCap.round);
-    } else if (title == 'AFTER THE SHOW') {
+    } else if (title == 'THE BAR') {
+      _bar(c, s, t);
+    } else if (title == 'THE PARTY') {
       _party(c, s, t);
     } else if (title.contains('WARM')) {
       _bench(c, s, t);
@@ -326,6 +379,38 @@ class _PreviewPainter extends CustomPainter {
       c.drawRect(full, Paint()..shader = RadialGradient(colors: [accent.withValues(alpha: 0.5), const Color(0xFF140C22)]).createShader(full));
     }
     c.drawRect(full, Paint()..shader = RadialGradient(colors: [const Color(0x00000000), const Color(0xAA080410)], stops: const [0.55, 1]).createShader(full));
+  }
+
+  /// Two silhouettes at a bar counter under a neon sign, a spark between them.
+  void _bar(Canvas c, Size s, double t) {
+    final full = Offset.zero & s;
+    c.drawRect(full, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0xFF2A1630), Color(0xFF1A0E22)]).createShader(full));
+    final on = math.sin(t * 13) > -0.9 || math.sin(t * 3.1) > 0.2;
+    final neon = Paint()..color = Color.fromRGBO(255, 107, 143, on ? 0.35 : 0.1)..blendMode = BlendMode.plus;
+    c.drawCircle(Offset(s.width * 0.5, s.height * 0.22), s.height * 0.3, neon);
+    final cy = s.height * 0.72;
+    for (final (x, skin, hair, coat) in [
+      (s.width * 0.34, const Color(0xFFD9A27A), const Color(0xFF22160F), const Color(0xFFE0456A)),
+      (s.width * 0.66, const Color(0xFFF6D6BE), const Color(0xFFD98A4A), const Color(0xFF2E9C9C)),
+    ]) {
+      final lean = x < s.width / 2 ? 1.0 : -1.0;
+      final bob = math.sin(t * 1.8 + x) * 1.5;
+      c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, cy - s.height * 0.12 + bob), width: s.width * 0.14, height: s.height * 0.26), const Radius.circular(10)),
+          Paint()..color = coat);
+      final head = Offset(x + lean * 4, cy - s.height * 0.33 + bob);
+      final r = s.height * 0.09;
+      c.drawCircle(head, r, Paint()..color = skin);
+      c.drawArc(Rect.fromCircle(center: head, radius: r * 1.05), math.pi * 0.9, math.pi * 1.25, true, Paint()..color = hair);
+    }
+    c.drawRect(Rect.fromLTWH(0, cy, s.width, s.height - cy), Paint()..color = const Color(0xFF4A2418));
+    c.drawRect(Rect.fromLTWH(0, cy, s.width, 3), Paint()..color = const Color(0xFFC07A4A));
+    for (var i = 0; i < 9; i++) {
+      final k = i / 8;
+      final tw = math.sin(t * 6 + i) * 0.5 + 0.5;
+      c.drawCircle(Offset(s.width * (0.42 + k * 0.16), cy - s.height * 0.33 + math.sin(t * 3 + i) * 3), 1.5 + tw * 1.5,
+          Paint()..color = Color.fromRGBO(255, 190, 210, 0.3 + tw * 0.5)..blendMode = BlendMode.plus);
+    }
   }
 
   /// A crowd from above, with A and B drifting toward each other.

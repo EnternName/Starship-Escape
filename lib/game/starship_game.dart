@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show KeyEventResult;
 
+import '../shared/characters.dart';
 import '../shared/draw.dart';
 import 'audio.dart';
 
@@ -37,6 +38,13 @@ class StarshipGame extends FlameGame with KeyboardEvents {
   GameState state = GameState.title;
   double t = 0, real = 0, endT = 0;
   late Player p;
+
+  /// A's recent poses. B runs [followLag] steps behind on the same route.
+  List<RunnerPose> trail = [];
+  static const followLag = 16;
+
+  /// Game time when A and B reached a rocket; they embrace before boarding.
+  double? boardedAt;
   late List<Solid> solids;
   late List<Vent> vents;
   late List<Box> lavas;
@@ -161,6 +169,8 @@ class StarshipGame extends FlameGame with KeyboardEvents {
     endT = 0;
     buildLevel();
     p = Player();
+    trail = [];
+    boardedAt = null;
     debris = [];
     parts = [];
     texts = [];
@@ -705,9 +715,10 @@ class StarshipGame extends FlameGame with KeyboardEvents {
       }
       if (state == GameState.play && p.boarded == null && p.overlaps(Box(r.x - 30, r.padY - 80, 60, 80))) {
         p.boarded = r;
+        boardedAt = t;
         r.withPlayer = true;
-        r.launchT = math.min(r.launchT, t + 0.9);
-        floatText(r.x, r.padY - 170, 'ALL ABOARD!', const Color(0xFF9FE3FF));
+        r.launchT = math.min(r.launchT, t + 1.4);
+        floatText(r.x, r.padY - 170, 'TOGETHER!', const Color(0xFF9FE3FF));
         sfx.lucky();
       }
       if (t >= r.launchT) {
@@ -777,6 +788,10 @@ class StarshipGame extends FlameGame with KeyboardEvents {
     if (state == GameState.play) {
       t += dt;
       updatePlayer(dt);
+      if (p.boarded == null) {
+        trail.add(RunnerPose.of(p));
+        if (trail.length > followLag) trail.removeAt(0);
+      }
       final at = deck.collapseAt;
       if (at != null && t >= at && deck.alive) {
         deck

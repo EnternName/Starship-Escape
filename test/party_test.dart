@@ -81,8 +81,8 @@ void main() {
       ..y = b.y;
     run(5);
     expect(game.state, PartyState.met);
-    expect(game.b.say, 'oh! hi.');
-    expect(game.a.say, 'hi.');
+    expect(game.b.say, 'oh! privet.');
+    expect(game.a.say, 'ciao.');
   });
 
   test('standing behind B is not enough', () {

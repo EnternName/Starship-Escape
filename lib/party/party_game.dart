@@ -8,10 +8,11 @@ import 'package:flutter/widgets.dart' show KeyEventResult;
 
 import '../game/audio.dart';
 import '../shared/draw.dart';
+import '../shared/characters.dart';
 
 part 'party_render.dart';
 
-/// After the Show: a top-down mini game. The show is over and the venue is
+/// The Party: a top-down mini game. The party is in full swing and the venue is
 /// packed. You are A. B is somewhere in the crowd, chatting away and
 /// completely oblivious. Push through the people, get into B's line of sight
 /// and stay there until B finally notices you. Nothing ends the round.
@@ -210,8 +211,8 @@ class PartyGame extends FlameGame with KeyboardEvents {
     _seed = math.Random(7);
     guests = [];
     final bs = _spawn('b'), as = _spawn('a');
-    a = Seeker(bs.dx, bs.dy, hex(0xE0456A), hex(0x5A2A1A), hex(0xF6D2B8), 'A')..fy = -1;
-    b = Seeker(as.dx, as.dy, hex(0x2E9C9C), hex(0x2A1A14), hex(0xF0C8A8), 'B');
+    a = Seeker(bs.dx, bs.dy, hex(0xE0456A), hex(Looks.aHair), hex(Looks.aSkin), 'A')..fy = -1;
+    b = Seeker(as.dx, as.dy, hex(0x2E9C9C), hex(Looks.bHair), hex(Looks.bSkin), 'B');
     b.tx = b.x;
     b.ty = b.y;
     b.retarget = 2;
@@ -263,7 +264,7 @@ class PartyGame extends FlameGame with KeyboardEvents {
   void startGame() {
     reset();
     state = PartyState.play;
-    showBanner('THE SHOW IS OVER', 'B is somewhere in this crowd. Get noticed.', 3.2);
+    showBanner('THE PARTY IS PACKED', 'B is somewhere in this crowd. Get noticed.', 3.2);
   }
 
   // ---------- input ----------
@@ -485,14 +486,14 @@ class PartyGame extends FlameGame with KeyboardEvents {
 
   /// Seconds between B's glances away while chatting.
   static const glanceGap = (2.5, 4.5);
-  static const _bLines = ['...and then the drummer...', 'ha!', 'no, seriously', 'what a night', 'right?', 'one more song'];
-  static const _ignored = ['not looking your way', 'B did not see you', 'still chatting', 'get in front of B'];
+  static const _bLines = ['...and then the drummer...', 'ha!', 'nu, seriously', 'what a night', 'da, da', 'blin, one more song'];
+  static const _ignored = ['uffa, not looking', 'B did not see you', 'still chatting', 'get in front of B'];
 
   /// A's walking pace.
   static const double walkV = 180;
 
   static const _nudgeLines = ['oof', 'sorry!', 'excuse you', 'oh, hi', 'whoa', 'careful'];
-  static const _chat = ['haha', 'no way', '!', '...', 'wow', 'cheers', 'what a show'];
+  static const _chat = ['haha', 'no way', '!', '...', 'wow', 'cheers', 'great party'];
 
   void updateGuests(double dt) {
     for (final g in guests) {
@@ -642,12 +643,12 @@ class PartyGame extends FlameGame with KeyboardEvents {
       metT += dt;
       // Eye contact first, then a hello each.
       if (before < 0.9 && metT >= 0.9) {
-        b.say = 'oh! hi.';
+        b.say = 'oh! privet.';
         b.bubble = 2.4;
         sfx.lucky();
       }
       if (before < 1.8 && metT >= 1.8) {
-        a.say = 'hi.';
+        a.say = 'ciao.';
         a.bubble = 2.4;
         hearts((a.x + b.x) / 2, (a.y + b.y) / 2 - 40, 24, 160);
         sfx.lucky();

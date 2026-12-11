@@ -371,7 +371,7 @@ extension StageRender on StageGame {
       front = lerpD(front, 0.2, a.bow);
       backA = lerpD(backA, -0.3, a.bow);
     }
-    final skin = isA ? hex(0xF0C6A8) : hex(0xE6B58E);
+    final skin = isA ? hex(Looks.aSkin) : hex(Looks.bSkin);
     final sleeve = isA ? hex(0x4A2478) : hex(0xE8772E);
     final sleeveD = isA ? hex(0x341858) : hex(0xB8561C);
     final ua = isA ? 20.0 : 15.0, fa = isA ? 19.0 : 14.0;
@@ -447,7 +447,7 @@ extension StageRender on StageGame {
             ..lineTo(4, 14)
             ..lineTo(hr - 2, 0)
             ..close(),
-          fill(hex(0x7A2418)));
+          fill(hex(Looks.aHairShade)));
     }
     rect(c, -3, hr - 4, 7, 7, fill(skin));
     c.drawCircle(ui.Offset.zero, hr, fill(skin));
@@ -466,8 +466,9 @@ extension StageRender on StageGame {
     }
     // Brows.
     final browUp = a.bonk > 0 ? 2.5 : talkW * 1.2;
-    line(c, 1, -7 - browUp, 6, -8 - browUp, stroke(isA ? hex(0x5A1A12) : hex(0x4A3020), 1.4, cap: StrokeCap.round));
-    line(c, 8, -8 - browUp, 12, -7 - browUp, stroke(isA ? hex(0x5A1A12) : hex(0x4A3020), 1.4, cap: StrokeCap.round));
+    line(c, 1, -7 - browUp, 6, -8 - browUp, stroke(isA ? hex(Looks.aBrow) : hex(Looks.bBrow), 1.4, cap: StrokeCap.round));
+    line(c, 8, -8 - browUp, 12, -7 - browUp, stroke(isA ? hex(Looks.aBrow) : hex(Looks.bBrow), 1.4, cap: StrokeCap.round));
+    if (!isA) drawFreckles(c, const ui.Offset(6.5, 2.2), 0.9);
     // Cheeks.
     if (a.blush > 0) {
       c.drawOval(ui.Rect.fromCenter(center: const ui.Offset(9, 3.5), width: 7, height: 3.5), fill(rgba(255, 90, 130, 0.55 * math.min(1, a.blush))));
@@ -489,7 +490,7 @@ extension StageRender on StageGame {
             ..quadraticBezierTo(hr + 1, -hr + 2, hr, -5)
             ..quadraticBezierTo(4, -9, -2, -4)
             ..close(),
-          fill(hex(0x9A2E1E)));
+          fill(hex(Looks.aHair)));
       c.save();
       c.translate(0, -hr + 1);
       c.rotate(-0.12);
@@ -505,7 +506,7 @@ extension StageRender on StageGame {
     } else {
       // Messy hair, then the glass helmet and its antenna.
       for (var k = 0; k < 4; k++) {
-        c.drawCircle(ui.Offset(-6 + k * 4.0, -hr + 2 + (k.isEven ? 0 : -1)), 4, fill(hex(0x5A3A22)));
+        c.drawCircle(ui.Offset(-6 + k * 4.0, -hr + 2 + (k.isEven ? 0 : -1)), 4, fill(hex(Looks.bHair)));
       }
       final hh = hr + 7;
       c.drawCircle(const ui.Offset(1, -1), hh, fill(hex(0x9FE3FF, 0.12)));
@@ -622,7 +623,7 @@ extension StageRender on StageGame {
     c.scale(1.08);
     final rim = stroke(rgba(255, 210, 170, 0.6), 2);
     if (isA) {
-      // From behind: purple coat, red cape, long auburn hair, captain's hat.
+      // From behind: purple coat, red cape, long dark hair, captain's hat.
       rr(c, -26, -32, 52, 44, 18, fill(hex(0x3A1A62)));
       c.drawPath(
           ui.Path()
@@ -632,7 +633,7 @@ extension StageRender on StageGame {
             ..lineTo(-24, 12)
             ..close(),
           fill(hex(0x6A1630)));
-      c.drawCircle(const ui.Offset(0, -48), 15, fill(hex(0x7A2418)));
+      c.drawCircle(const ui.Offset(0, -48), 15, fill(hex(Looks.aHair)));
       c.drawPath(
           ui.Path()
             ..moveTo(-14, -48)
@@ -640,7 +641,7 @@ extension StageRender on StageGame {
             ..lineTo(8, -14)
             ..quadraticBezierTo(18, -20, 14, -48)
             ..close(),
-          fill(hex(0x7A2418)));
+          fill(hex(Looks.aHair)));
       c.drawArc(ui.Rect.fromCircle(center: const ui.Offset(0, -48), radius: 15), -2.6, 2.2, false, rim);
       c.save();
       c.translate(0, -62);
@@ -654,10 +655,10 @@ extension StageRender on StageGame {
       c.drawPath(hat, stroke(hex(0xE8B84A), 1.5));
       c.restore();
     } else {
-      // From behind: orange suit, glass helmet with messy hair inside, antenna.
+      // From behind: orange suit, glass helmet with messy reddish blond hair inside, antenna.
       rr(c, -22, -28, 44, 40, 16, fill(hex(0xC85E22)));
       rr(c, -10, -26, 20, 26, 5, fill(hex(0x6A6A80)));
-      c.drawCircle(const ui.Offset(0, -46), 12, fill(hex(0x5A3A22)));
+      c.drawCircle(const ui.Offset(0, -46), 12, fill(hex(Looks.bHair)));
       c.drawCircle(const ui.Offset(0, -46), 19, fill(hex(0x9FE3FF, 0.14)));
       c.drawCircle(const ui.Offset(0, -46), 19, stroke(hex(0xDDF6FF, 0.75), 1.6));
       final aw = math.sin(real * 4) * 0.25 + joy * 0.4 + (fl > 0 ? math.sin(real * 30) * 0.4 * fl : 0);
