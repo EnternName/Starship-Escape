@@ -47,9 +47,28 @@ class Sfx {
     } catch (_) {}
   }
 
+  // One small pool of ready players per sound, shared by every game.
+  // FlameAudio.play makes a new player each call, which on the web means a new
+  // audio element per sound: that stutters when sounds fire many times a
+  // second (bumping through a crowd, a rhythm beat).
+  static final Map<String, AudioPool> _pools = {};
+  static final Set<String> _making = {};
+
   Future<void> _play(String name, double volume) async {
     if (!_started || muted) return;
     try {
+      final pool = _pools[name];
+      if (pool != null) {
+        await pool.start(volume: volume);
+        return;
+      }
+      if (_making.add(name)) {
+        FlameAudio.createPool(name, maxPlayers: 4).then((p) {
+          _pools[name] = p;
+        }, onError: (Object _) {
+          _making.remove(name);
+        });
+      }
       await FlameAudio.play(name, volume: volume);
     } catch (_) {}
   }
