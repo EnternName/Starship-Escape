@@ -45,7 +45,8 @@ extension Render on StarshipGame {
     c.restore();
 
     c.save();
-    c.translate((-cam.dx + sx).roundToDouble(), (-cam.dy + sy).roundToDouble());
+    final camOff = snapToPixels(c, -cam.dx + sx, -cam.dy + sy);
+    c.translate(camOff.dx, camOff.dy);
     drawChasm(c);
     drawCrane(c);
     for (final r in rockets) {

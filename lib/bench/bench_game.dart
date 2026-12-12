@@ -207,6 +207,12 @@ class BenchGame extends FlameGame with KeyboardEvents {
 
   // ---------- update ----------
   @override
+  void onRemove() {
+    sfx.dispose();
+    super.onRemove();
+  }
+
+  @override
   void update(double dt) {
     super.update(dt);
     dt = math.min(dt, 0.033);
