@@ -6,8 +6,11 @@ import 'bench_game.dart';
 
 /// Keep Warm: A and B on a bench at the launch pad.
 class BenchScreen extends StatefulWidget {
-  const BenchScreen({super.key, required this.onExit, this.onFinish});
+  const BenchScreen({super.key, required this.onExit, this.onFinish, this.onNext});
   final VoidCallback onExit;
+
+  /// Continues into the next chapter after A and B board on time.
+  final VoidCallback? onNext;
 
   /// Called when a round ends, with the score kept inside this game.
   final BenchFinish? onFinish;
@@ -21,7 +24,7 @@ class _BenchScreenState extends State<BenchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final game = _game ??= BenchGame(reduceMotion: MediaQuery.of(context).disableAnimations, onFinish: widget.onFinish, onExit: widget.onExit);
+    final game = _game ??= BenchGame(reduceMotion: MediaQuery.of(context).disableAnimations, onFinish: widget.onFinish, onExit: widget.onExit, onNext: widget.onNext);
     final touch = isTouchDevice;
     return StageFrame(
       onExit: widget.onExit,

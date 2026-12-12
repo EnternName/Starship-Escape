@@ -70,11 +70,16 @@ class _Star {
 }
 
 class BenchGame extends FlameGame with KeyboardEvents {
-  BenchGame({this.reduceMotion = false, this.onFinish, this.onExit});
+  BenchGame({this.reduceMotion = false, this.onFinish, this.onExit, this.onNext});
 
   final bool reduceMotion;
   final BenchFinish? onFinish;
   final VoidCallback? onExit;
+
+  /// Continues into the next chapter, after a round where they boarded on time.
+  final VoidCallback? onNext;
+
+  bool get _canContinue => onNext != null && sim.end == BenchEnd.boarded;
   final Sfx sfx = Sfx();
 
   BenchState state = BenchState.title;
@@ -139,7 +144,10 @@ class BenchGame extends FlameGame with KeyboardEvents {
       case BenchState.title:
         startRound();
       case BenchState.done:
-        if (doneT > 0.8) startRound();
+        if (doneT > 0.8) {
+          final next = onNext;
+          _canContinue && next != null ? next() : startRound();
+        }
       case BenchState.play:
         doBoard();
       case BenchState.outro:
@@ -937,7 +945,7 @@ class BenchGame extends FlameGame with KeyboardEvents {
     drawText(c, '${(sim.score * countUp).round()}', mid, 350, size: 48, family: _display, color: hex(0xFFD36B, a), align: TextAlign.center);
     drawText(c, good ? 'points, including ${sim.bonus} for boarding on time' : 'points', mid, 376, size: 15, color: hex(0xB3A9C9, a), align: TextAlign.center);
     if (doneT > 0.8 && math.sin(real * 4) > -0.3) {
-      drawText(c, 'PRESS SPACE OR TAP TO PLAY AGAIN', mid, 440, size: 16, color: hex(0x9FE3FF), weight: FontWeight.w600, align: TextAlign.center);
+      drawText(c, _canContinue ? 'PRESS SPACE OR TAP FOR THE NEXT CHAPTER  ·  R TO PLAY AGAIN' : 'PRESS SPACE OR TAP TO PLAY AGAIN', mid, 440, size: 16, color: hex(0x9FE3FF), weight: FontWeight.w600, align: TextAlign.center);
     }
   }
 }

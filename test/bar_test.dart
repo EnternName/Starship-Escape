@@ -32,4 +32,17 @@ void main() {
     expect([for (final g in miniGames) if (!g.secret) g.title], ['THE BAR', 'THE PARTY', 'KEEP WARM', 'ROOFTOP RUN']);
     expect([for (final g in miniGames) if (g.secret) g.title], ['STAGE FRIGHT', 'WORKSHOP']);
   });
+
+  test('with a next chapter, the last line continues instead of replaying', () {
+    var next = 0;
+    final s = BarScene(onNext: () => next++);
+    for (var i = 0; i < 200 && !s.ended; i++) {
+      s.advance();
+    }
+    expect(s.ended, isTrue);
+    expect(next, 0);
+    s.advance();
+    expect(next, 1);
+    expect(s.index, barScript.length - 1);
+  });
 }

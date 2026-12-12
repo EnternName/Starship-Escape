@@ -6,8 +6,11 @@ import 'party_game.dart';
 
 /// The Party: the top-down crowd mini game.
 class PartyScreen extends StatefulWidget {
-  const PartyScreen({super.key, required this.onExit});
+  const PartyScreen({super.key, required this.onExit, this.onNext});
   final VoidCallback onExit;
+
+  /// Continues into the next chapter once B has noticed A.
+  final VoidCallback? onNext;
 
   @override
   State<PartyScreen> createState() => _PartyScreenState();
@@ -18,7 +21,7 @@ class _PartyScreenState extends State<PartyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final game = _game ??= PartyGame(reduceMotion: MediaQuery.of(context).disableAnimations, onExit: widget.onExit);
+    final game = _game ??= PartyGame(reduceMotion: MediaQuery.of(context).disableAnimations, onExit: widget.onExit, onNext: widget.onNext);
     final touch = isTouchDevice;
     return StageFrame(
       onExit: widget.onExit,

@@ -10,6 +10,7 @@ import 'party/party_screen.dart';
 /// One entry in the mini game menu.
 ///
 /// To add a game: build a screen widget that takes an `onExit` callback
+/// (and `onNext`, if it is a story chapter that leads into the next one)
 /// (wrap it in `StageFrame` from `shared/stage_frame.dart` to match the look),
 /// then add one line to [miniGames]. The list is in story order, with the
 /// secret games last.
@@ -22,7 +23,9 @@ class MiniGame {
   /// Shown on the card, for example "SIDE VIEW" or "TOP DOWN".
   final String view;
   final Color accent;
-  final Widget Function(VoidCallback onExit) build;
+  /// Builds the screen. [onNext] continues into the next story chapter; it is
+  /// null for the last chapter and for the secret games.
+  final Widget Function(VoidCallback onExit, VoidCallback? onNext) build;
 
   /// An Easter egg: hidden from the menu until unlocked.
   final bool secret;
@@ -34,28 +37,28 @@ final List<MiniGame> miniGames = [
     tagline: 'Neither of them came to meet anyone. A spots B across the bar and tries to catch his eye.',
     view: 'SCENE',
     accent: const Color(0xFFFF6B8F),
-    build: (onExit) => BarScreen(onExit: onExit),
+    build: (onExit, onNext) => BarScreen(onExit: onExit, onNext: onNext),
   ),
   MiniGame(
     title: 'THE PARTY',
     tagline: 'The venue is packed and B is oblivious. As A, push through the crowd and get noticed.',
     view: 'TOP DOWN',
     accent: const Color(0xFFFF8FB8),
-    build: (onExit) => PartyScreen(onExit: onExit),
+    build: (onExit, onNext) => PartyScreen(onExit: onExit, onNext: onNext),
   ),
   MiniGame(
     title: 'KEEP WARM',
     tagline: 'A and B wait on a frozen launch pad. Hug and kiss to stay cozy, then board on time.',
     view: 'TAP',
     accent: const Color(0xFFFF5C8A),
-    build: (onExit) => BenchScreen(onExit: onExit),
+    build: (onExit, onNext) => BenchScreen(onExit: onExit, onNext: onNext),
   ),
   MiniGame(
     title: 'ROOFTOP RUN',
     tagline: 'A and B run across the collapsing city together. Reach a rocket before the last one leaves.',
     view: 'SIDE VIEW',
     accent: const Color(0xFFFF7A3D),
-    build: (onExit) => RunnerScreen(onExit: onExit),
+    build: (onExit, _) => RunnerScreen(onExit: onExit),
   ),
   // Parked outside the story for now: Easter eggs, shown once the player
   // types "encore" on the menu or taps the title five times.
@@ -65,7 +68,7 @@ final List<MiniGame> miniGames = [
     view: 'TIMING',
     accent: const Color(0xFFFF8FB8),
     secret: true,
-    build: (onExit) => StageScreen(onExit: onExit),
+    build: (onExit, _) => StageScreen(onExit: onExit),
   ),
   MiniGame(
     title: 'WORKSHOP',
@@ -73,6 +76,6 @@ final List<MiniGame> miniGames = [
     view: 'RHYTHM',
     accent: const Color(0xFFFFD166),
     secret: true,
-    build: (onExit) => WorkshopScreen(onExit: onExit),
+    build: (onExit, _) => WorkshopScreen(onExit: onExit),
   ),
 ];
