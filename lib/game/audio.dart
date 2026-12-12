@@ -1,9 +1,15 @@
-import 'package:flame_audio/flame_audio.dart';
+import 'audio/backend.dart';
 
-/// Sound effects. Browsers only allow audio after the player interacts,
-/// so nothing loads or plays until [init] is called from an input handler.
+/// Sound effects. Every sound is fetched and decoded in the background as
+/// soon as the first game opens, so nothing has to load mid-game. Browsers
+/// only let audio start after the player interacts, so [init] is called from
+/// an input handler.
 class Sfx {
-  Sfx({this.ambient = true});
+  Sfx({this.ambient = true}) {
+    _preloaded ??= AudioBackend.preload(_files).catchError((Object _) {});
+  }
+
+  static Future<void>? _preloaded;
 
   /// Whether the background rumble plays.
   final bool ambient;
@@ -17,18 +23,31 @@ class Sfx {
 
   bool _started = false;
   bool muted = false;
-  AudioPlayer? _rumble;
+  AudioLoop? _rumble;
+  bool _disposed = false;
   double _rumbleVol = -1;
 
   Future<void> init() async {
+    // Resume every time: phones suspend audio when the page is backgrounded.
+    try {
+      AudioBackend.unlock();
+    } catch (_) {}
     if (_started) return;
     _started = true;
     try {
-      await FlameAudio.audioCache.loadAll(_files);
-      if (ambient) _rumble = await FlameAudio.loop('rumble.wav', volume: muted ? 0 : 0.15);
+      await _preloaded;
+      if (ambient && !_disposed) _rumble = await AudioBackend.loop('rumble.wav', muted ? 0 : 0.15);
+      if (_disposed) _rumble?.stop();
     } catch (_) {
       // Audio is optional; the game plays fine without it.
     }
+  }
+
+  /// Stops the background rumble. Call when the game closes.
+  void dispose() {
+    _disposed = true;
+    _rumble?.stop();
+    _rumble = null;
   }
 
   void toggleMute() {
@@ -47,29 +66,10 @@ class Sfx {
     } catch (_) {}
   }
 
-  // One small pool of ready players per sound, shared by every game.
-  // FlameAudio.play makes a new player each call, which on the web means a new
-  // audio element per sound: that stutters when sounds fire many times a
-  // second (bumping through a crowd, a rhythm beat).
-  static final Map<String, AudioPool> _pools = {};
-  static final Set<String> _making = {};
-
   Future<void> _play(String name, double volume) async {
     if (!_started || muted) return;
     try {
-      final pool = _pools[name];
-      if (pool != null) {
-        await pool.start(volume: volume);
-        return;
-      }
-      if (_making.add(name)) {
-        FlameAudio.createPool(name, maxPlayers: 4).then((p) {
-          _pools[name] = p;
-        }, onError: (Object _) {
-          _making.remove(name);
-        });
-      }
-      await FlameAudio.play(name, volume: volume);
+      await AudioBackend.play(name, volume);
     } catch (_) {}
   }
 
