@@ -45,31 +45,53 @@ void rr(Canvas c, double x, double y, double w, double h, double r, Paint p) =>
 void rect(Canvas c, double x, double y, double w, double h, Paint p) => c.drawRect(Rect.fromLTWH(x, y, w, h), p);
 void line(Canvas c, double x0, double y0, double x1, double y1, Paint p) => c.drawLine(Offset(x0, y0), Offset(x1, y1), p);
 
+// Laying out text is one of the most expensive things a frame can do on the
+// web, so every TextPainter is cached. Fading text would otherwise make a new
+// layout every frame (its alpha is part of the color), so alpha is rounded to
+// 1/24 steps, which keeps the cache small and the fades smooth.
 final Map<String, TextPainter> _textCache = {};
+final Map<String, double> _widthCache = {};
+const _maxCached = 600;
+
+Color _quantAlpha(Color c) {
+  final a = (c.a * 24).round() / 24;
+  return a == c.a ? c : c.withValues(alpha: a);
+}
+
+/// Least recently used goes first, so the HUD and labels stay cached.
+TextPainter _cached(String key, TextPainter Function() make) {
+  final hit = _textCache.remove(key);
+  if (hit != null) return _textCache[key] = hit;
+  if (_textCache.length >= _maxCached) _textCache.remove(_textCache.keys.first);
+  return _textCache[key] = make();
+}
 
 /// Draws text with its baseline at [y], like canvas fillText.
 void drawText(Canvas c, String s, double x, double y,
     {double size = 14, Color color = const Color(0xFFF4EFFC), String family = fontBody, FontWeight weight = FontWeight.w400, TextAlign align = TextAlign.left}) {
-  final key = '$s|$size|${color.toARGB32()}|$family|${weight.value}';
-  var tp = _textCache[key];
-  if (tp == null) {
-    if (_textCache.length > 400) _textCache.clear();
-    tp = TextPainter(
-      text: TextSpan(text: s, style: TextStyle(fontFamily: family, fontSize: size, color: color, fontWeight: weight)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    _textCache[key] = tp;
-  }
+  if (color.a <= 0) return;
+  final col = _quantAlpha(color);
+  final key = '$s|$size|${col.toARGB32()}|$family|${weight.value}';
+  final tp = _cached(key, () => TextPainter(
+        text: TextSpan(text: s, style: TextStyle(fontFamily: family, fontSize: size, color: col, fontWeight: weight)),
+        textDirection: TextDirection.ltr,
+      )..layout());
   final base = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
   final dx = align == TextAlign.center ? x - tp.width / 2 : align == TextAlign.right ? x - tp.width : x;
   tp.paint(c, Offset(dx, y - base));
 }
 
 double textWidth(String s, double size, String family, FontWeight weight) {
+  final key = '$s|$size|$family|${weight.value}';
+  final hit = _widthCache[key];
+  if (hit != null) return hit;
+  if (_widthCache.length >= _maxCached) _widthCache.clear();
   final tp = TextPainter(
     text: TextSpan(text: s, style: TextStyle(fontFamily: family, fontSize: size, fontWeight: weight)),
     textDirection: TextDirection.ltr,
   )..layout();
-  return tp.width;
+  final w = tp.width;
+  tp.dispose();
+  return _widthCache[key] = w;
 }
 

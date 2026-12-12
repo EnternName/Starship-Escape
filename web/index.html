@@ -73,6 +73,21 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Draw at most 2 device pixels per CSS pixel. Phones report 2.6 to 3.5,
+    // and the game draws every pixel each frame, so that alone can halve the
+    // frame rate; above 2x the difference is hard to see.
+    (function () {
+      var d = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') ||
+              Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
+      if (!d || !d.get || !d.configurable) return;
+      var get = d.get;
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        get: function () { return Math.min(get.call(window), 2); }
+      });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

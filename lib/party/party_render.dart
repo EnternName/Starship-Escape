@@ -175,7 +175,7 @@ extension PartyRender on PartyGame {
         rect(c, x, y - 10, tile, tile, shaderPaint(radial(Offset(x + tile / 2, y + tile / 2 - 12), 22, [rgba(255, 180, 100, 0.25 * f), rgba(255, 180, 100, 0)]), add: true));
       case 'P':
         c.drawOval(Rect.fromCenter(center: Offset(x + tile / 2 + 6, y + tile / 2 + 6), width: 30, height: 16), fill(rgba(8, 4, 16, 0.45)));
-        rect(c, x + 8, y - 50, tile - 16, tile + 40, shaderPaint(linear(Offset(x + 8, 0), Offset(x + tile - 8, 0), [hex(0x3A2D4E), hex(0x5A4876), hex(0x2A1F3E)])));
+        rect(c, x + 8, y - 50, tile - 16, tile + 40, shaderPaint(linear(Offset(x + 8, 0), Offset(x + tile - 8, 0), [hex(0x3A2D4E), hex(0x5A4876), hex(0x2A1F3E)], const [0, 0.5, 1])));
         // Neon ring.
         final h = (real * 30 + col * 40) % 360;
         rect(c, x + 6, y - 20, tile - 12, 4, glow(_hue(h, 0.9, 0.6, 0.8)));
