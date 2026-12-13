@@ -48,13 +48,23 @@ class _HubState extends State<Hub> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  void _open(int i) {
+  void _open(int i) => _show(_games[i], replace: false);
+
+  /// Opens [game]. A story chapter gets a way to continue into the next
+  /// chapter, which replaces it, so Esc still returns to the menu.
+  void _show(MiniGame game, {required bool replace}) {
     final nav = Navigator.of(context);
-    nav.push(PageRouteBuilder<void>(
+    final story = [for (final g in miniGames) if (!g.secret) g];
+    final at = story.indexOf(game);
+    final next = at >= 0 && at + 1 < story.length ? story[at + 1] : null;
+    final route = PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 350),
-      pageBuilder: (context, a, b) => _games[i].build(() => nav.pop()),
+      pageBuilder: (context, a, b) => game.build(() => nav.pop(), next == null ? null : () => _show(next, replace: true)),
       transitionsBuilder: (context, a, b, child) => FadeTransition(opacity: a, child: child),
-    )).then((_) => _focus.requestFocus());
+    );
+    (replace ? nav.pushReplacement(route) : nav.push(route)).then((_) {
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) _focus.requestFocus();
+    });
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {

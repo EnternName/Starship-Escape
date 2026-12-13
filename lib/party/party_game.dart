@@ -118,10 +118,13 @@ class Seeker extends Person {
 }
 
 class PartyGame extends FlameGame with KeyboardEvents {
-  PartyGame({this.reduceMotion = false, this.onExit, this.crowdSize = 64});
+  PartyGame({this.reduceMotion = false, this.onExit, this.onNext, this.crowdSize = 64});
 
   final bool reduceMotion;
   final void Function()? onExit;
+
+  /// Continues into the next chapter from the end screen.
+  final void Function()? onNext;
   final int crowdSize;
   final Sfx sfx = Sfx(ambient: false);
 
@@ -271,7 +274,10 @@ class PartyGame extends FlameGame with KeyboardEvents {
   void onStartPress() {
     sfx.init();
     if (state == PartyState.title) startGame();
-    if (state == PartyState.met && endT > 1.2) startGame();
+    if (state == PartyState.met && endT > 1.2) {
+      final next = onNext;
+      next != null ? next() : startGame();
+    }
   }
 
   void onStageTap() {

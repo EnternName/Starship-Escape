@@ -85,6 +85,29 @@ void main() {
     expect(game.a.say, 'ciao.');
   });
 
+  test('with a next chapter, pressing on the end screen continues', () {
+    var next = 0;
+    final g = PartyGame(onNext: () => next++)..reset();
+    g.startGame();
+    g.guests = [];
+    final b = g.b;
+    b
+      ..fx = 1
+      ..fy = 0
+      ..lookX = b.x + 50
+      ..lookY = b.y;
+    g.a
+      ..x = b.x + 60
+      ..y = b.y;
+    for (var i = 0; i < 60 * 9; i++) {
+      g.step(1 / 60);
+    }
+    expect(g.state, PartyState.met);
+    g.onStartPress();
+    expect(next, 1);
+    expect(g.state, PartyState.met);
+  });
+
   test('standing behind B is not enough', () {
     game.guests = [game.guests.first];
     // Keep B facing right in place and stand behind.

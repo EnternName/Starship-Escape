@@ -467,7 +467,7 @@ extension PartyRender on PartyGame {
     drawText(c, nudges == 0 ? 'You did not nudge a single person. Smooth.' : 'People you nudged on the way: $nudges', mid, 330,
         size: 18, color: hex(0xB3A9C9, al), align: TextAlign.center);
     if (endT > 1.2 && math.sin(real * 4) > -0.3) {
-      drawText(c, 'PRESS SPACE OR TAP TO PLAY AGAIN  ·  ESC FOR MENU', mid, 400,
+      drawText(c, onNext != null ? 'PRESS SPACE OR TAP FOR THE NEXT CHAPTER  ·  R TO PLAY AGAIN' : 'PRESS SPACE OR TAP TO PLAY AGAIN  ·  ESC FOR MENU', mid, 400,
           size: 16, color: hex(0x9FE3FF), weight: FontWeight.w600, align: TextAlign.center);
     }
   }

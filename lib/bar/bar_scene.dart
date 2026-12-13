@@ -15,8 +15,11 @@ const double _ax = 300, _bx = 660, _counterY = 372;
 /// The bar where A and B meet: a short scene, not a game. Space, Enter or a
 /// tap shows the next line.
 class BarScreen extends StatefulWidget {
-  const BarScreen({super.key, required this.onExit});
+  const BarScreen({super.key, required this.onExit, this.onNext});
   final VoidCallback onExit;
+
+  /// Continues into the next chapter once the scene has ended.
+  final VoidCallback? onNext;
 
   @override
   State<BarScreen> createState() => _BarScreenState();
@@ -24,7 +27,7 @@ class BarScreen extends StatefulWidget {
 
 class _BarScreenState extends State<BarScreen> with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
-  final BarScene _scene = BarScene();
+  late final BarScene _scene = BarScene(onNext: widget.onNext);
   final FocusNode _focus = FocusNode();
   Duration _last = Duration.zero;
 
@@ -98,6 +101,9 @@ class BarScene extends ChangeNotifier {
   bool reduceMotion = false;
   double real = 0;
 
+  /// Called on the last line, instead of replaying, to go to the next chapter.
+  final VoidCallback? onNext;
+
   /// Index of the current line, and how much of it has been typed.
   int index = 0;
   double typed = 0;
@@ -111,7 +117,7 @@ class BarScene extends ChangeNotifier {
   bool get typing => typed < line.text.length;
   bool get ended => line.cue == Cue.end && !typing;
 
-  BarScene() {
+  BarScene({this.onNext}) {
     _apply(line.cue);
   }
 
@@ -129,7 +135,8 @@ class BarScene extends ChangeNotifier {
       return;
     }
     if (index >= barScript.length - 1) {
-      restart();
+      final next = onNext;
+      next != null ? next() : restart();
       return;
     }
     index++;
@@ -462,7 +469,12 @@ class _BarPainter extends CustomPainter {
     drawText(c, 'A  &  B  ·  THE NIGHT IT STARTED', _w / 2, 150, size: 13, color: hex(0xFF9AB0, a), weight: FontWeight.w600, align: TextAlign.center);
     drawText(c, 'THE BAR', _w / 2 + 3, 233, size: 72, family: fontDisplay, color: hex(0xFF6B8F, a), align: TextAlign.center);
     drawText(c, 'THE BAR', _w / 2, 230, size: 72, family: fontDisplay, color: hex(0xF4EFFC, a), align: TextAlign.center);
-    drawText(c, 'Next: the party. Press Esc for the menu, or Space to watch again.', _w / 2, 280, size: 16, color: hex(0xB3A9C9, a), align: TextAlign.center);
+    final more = s.onNext != null;
+    drawText(c, more ? 'Next: the party.' : 'Next: the party. Press Esc for the menu.', _w / 2, 280, size: 16, color: hex(0xB3A9C9, a), align: TextAlign.center);
+    if (s.endK > 0.8 && math.sin(real * 4) > -0.3) {
+      drawText(c, more ? 'PRESS SPACE OR TAP FOR THE NEXT CHAPTER  ·  R TO WATCH AGAIN' : 'PRESS SPACE OR TAP TO WATCH AGAIN', _w / 2, 330,
+          size: 16, color: hex(0x9FE3FF, a), weight: FontWeight.w600, align: TextAlign.center);
+    }
   }
 
   @override
