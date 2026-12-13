@@ -95,3 +95,16 @@ double textWidth(String s, double size, String family, FontWeight weight) {
   return _widthCache[key] = w;
 }
 
+
+/// Rounds a camera offset to whole device pixels, not whole stage units.
+/// The stage is scaled to fit the screen, so a stage unit can be 1.7 device
+/// pixels or more: snapping to stage units made the world step while the
+/// player moved smoothly, which reads as jitter.
+Offset snapToPixels(Canvas c, double x, double y) {
+  final m = c.getTransform();
+  final views = ui.PlatformDispatcher.instance.views;
+  final dpr = views.isEmpty ? 1.0 : views.first.devicePixelRatio;
+  final k = math.sqrt(m[0] * m[0] + m[1] * m[1]) * dpr;
+  if (k <= 0) return Offset(x, y);
+  return Offset((x * k).roundToDouble() / k, (y * k).roundToDouble() / k);
+}

@@ -826,6 +826,12 @@ class StarshipGame extends FlameGame with KeyboardEvents {
   }
 
   @override
+  void onRemove() {
+    sfx.dispose();
+    super.onRemove();
+  }
+
+  @override
   void update(double dt) {
     super.update(dt);
     dt = math.min(dt, 0.033);

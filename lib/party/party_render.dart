@@ -13,7 +13,8 @@ extension PartyRender on PartyGame {
     final sx = shake > 0 ? rand(-shake, shake) : 0.0, sy = shake > 0 ? rand(-shake, shake) : 0.0;
     rect(c, 0, 0, stageW, stageH, fill(hex(0x0E0A1C)));
     c.save();
-    c.translate((-cam.dx + sx).roundToDouble(), (-cam.dy + sy).roundToDouble());
+    final camOff = snapToPixels(c, -cam.dx + sx, -cam.dy + sy);
+    c.translate(camOff.dx, camOff.dy);
     final c0 = math.max(0, (cam.dx / tile).floor() - 1), c1 = math.min(cols - 1, ((cam.dx + stageW) / tile).ceil() + 1);
     final r0 = math.max(0, (cam.dy / tile).floor() - 1), r1 = math.min(rows - 1, ((cam.dy + stageH) / tile).ceil() + 2);
 
